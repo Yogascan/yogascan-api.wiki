@@ -60,6 +60,65 @@ val call = apiService.createUser("email@example.com", "password123", "username12
 ```
 
 ***
+# Login dengan account
+Login menggunakan email dan password yang telah dibuat
+
+### URL
+`POST https://yogascan-api-s4thmcg45q-et.a.run.app/login`
+
+### Request Data
+Data yang perlu dikirimkan ke API menggunakan format JSON
+| Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
+| ------------- |-------------| -----| -----   |
+| email      | string | email yang diinput user pada form | required         | 
+| password      | string      |   password yang diinput user pada form |  required        |
+
+### Contoh Request JSON
+```
+{
+    "email": "yogascan@email.com",
+    "password": "password123",
+}
+```
+
+### _Contoh Request API_
+```
+# Code hanya berupa contoh alur
+
+import retrofit2.http.POST
+
+interface ApiService {
+    @FormUrlEncoded
+    @POST("login")
+    fun login(
+        @Field("email") email: String,
+        @Field("password") password: String,
+    ): Call<ApiResponse>
+}
+
+val retrofit = Retrofit.Builder()
+    .baseUrl("https://yogascan-api-s4thmcg45q-et.a.run.app/")
+    .addConverterFactory(GsonConverterFactory.create())
+    .build()
+
+val call = apiService.login("email@example.com", "password123")
+```
+
+### Response Data
+| Parameter        | Tipe Data           | Deskripsi  |
+| ------------- |-------------| -----|
+| uid | string      |   uid dari user yang perlu disimpan di shared preference |
+
+### Contoh Response
+```
+{
+    # Valuenya disimpan di shared preference
+    "uid": "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+}
+```
+
+***
+
 # Get Pose List
 Mengambil list pose dari database
 
@@ -75,7 +134,9 @@ import retrofit2.http.GET
 interface ApiService {
     @FormUrlEncoded
     @GET("poses")
-    fun getPoses(): Call<ApiResponse>
+    fun getPoses(
+       @Field("uid") uid: String,
+    ): Call<ApiResponse>
 }
 
 val retrofit = Retrofit.Builder()
@@ -83,7 +144,9 @@ val retrofit = Retrofit.Builder()
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
-val call = apiService.getPoses()
+# uid dari shared preference
+val uid = "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+val call = apiService.getPoses(uid)
 ```
 
 ### Response Data
@@ -127,11 +190,13 @@ Menyimpan gerakan favorite user
 Data yang perlu dikirimkan ke API menggunakan format JSON
 | Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
 | ------------- |-------------| -----| -----   |
+| uid      | string | id dari user yang telah disimpan di shared preference | required         | 
 | pose_id      | string | id dari pose yang di favoritekan user | required         | 
 
 ### Contoh Request JSON
 ```
 {
+    "uid": "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
     "pose_id": "A3WvDIrObgYhlWm0znaN"
 }
 ```
@@ -146,6 +211,7 @@ interface ApiService {
     @FormUrlEncoded
     @POST("favorite")
     fun postFavorite(
+        @Field("uid") uid: String,
         @Field("pose_id") pose_id: String,
     ): Call<ApiResponse>
 }
@@ -155,7 +221,9 @@ val retrofit = Retrofit.Builder()
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
-val call = apiService.postFavorite("A3WvDIrObgYhlWm0znaN")
+# uid dari shared preference
+val uid = "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+val call = apiService.postFavorite(uid, "A3WvDIrObgYhlWm0znaN")
 ```
 
 ### Response Data
@@ -177,14 +245,18 @@ Mendapatkan data favorite dari user
 ### URL
 `GET https://yogascan-api-s4thmcg45q-et.a.run.app/favorite`
 
-### Header
+### Request Data
 Data yang perlu dikirimkan ke API menggunakan format JSON
 | Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
 | ------------- |-------------| -----| -----   |
-| Authorization      | string | token unik yang didapatkan dari login | required         | 
+| uid      | string | id dari user yang telah disimpan di shared preference | required         | 
 
-contoh:
-Authorization: Bearer **abc1234dhhds**
+### Contoh Request JSON
+```
+{
+    "uid": "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+}
+```
 
 ### _Contoh Request API_
 ```
@@ -196,7 +268,7 @@ interface ApiService {
     @FormUrlEncoded
     @GET("favorite")
     fun getFavorite(
-        @Header("Authorization") token: String
+        @Field("uid") uid: String,
     ): Call<ApiResponse>
 }
 
@@ -205,14 +277,15 @@ val retrofit = Retrofit.Builder()
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
-val token = "Bearer YOUR_TOKEN_HERE"
-val call = apiService.getFavorite(token)
+# uid dari shared preference
+val uid = "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+val call = apiService.getFavorite(uid)
 ```
 
 ### Response Data
 | Parameter        | Tipe Data           | Deskripsi  |
 | ------------- |-------------| -----|
-| favorite | array | Berisi semua data tentang gerakan favorite user | 
+| favorites | array | Berisi semua data tentang gerakan favorite user | 
 
 ### Contoh Response
 ```
@@ -235,39 +308,85 @@ val call = apiService.getFavorite(token)
     ]
 }
 ```
-
 ***
-# POST History
-Mengirim data history ke database
+# Delete Favorite
+Menghapus gerakan dari favorite user
 
 ### URL
-`POST https://yogascan-api-s4thmcg45q-et.a.run.app/history`
-
-### Header
-Data yang perlu dikirimkan ke API menggunakan format JSON
-| Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
-| ------------- |-------------| -----| -----   |
-| Authorization      | string | token unik yang didapatkan dari login | required         | 
-
-contoh:
-Authorization: Bearer **abc1234dhhds**
+`DELETE https://yogascan-api-s4thmcg45q-et.a.run.app/favorite`
 
 ### Request Data
 Data yang perlu dikirimkan ke API menggunakan format JSON
 | Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
 | ------------- |-------------| -----| -----   |
-| date      | string | current data atau tanggal saat user menyelesaikan sesi | required  | 
+| uid      | string | id dari user yang telah disimpan di shared preference | required         | 
+| pose_id      | string | id dari pose yang di favoritekan user | required         | 
+
+### Contoh Request JSON
+```
+{
+    "uid": "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+    "pose_id": "A3WvDIrObgYhlWm0znaN"
+}
+```
+
+### _Contoh Request API_
+```
+# Code hanya berupa contoh alur
+
+import retrofit2.http.DELETE
+
+interface ApiService {
+    @FormUrlEncoded
+    @DELETE("favorite")
+    fun deleteFavorite(
+        @Field("uid") uid: String,
+        @Field("pose_id") pose_id: String,
+    ): Call<ApiResponse>
+}
+
+val retrofit = Retrofit.Builder()
+    .baseUrl("https://yogascan-api-s4thmcg45q-et.a.run.app/")
+    .addConverterFactory(GsonConverterFactory.create())
+    .build()
+
+# uid dari shared preference
+val uid = "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+val call = apiService.deleteFavorite(uid, "A3WvDIrObgYhlWm0znaN")
+```
+
+### Response Data
+| Parameter        | Tipe Data           | Deskripsi  |
+| ------------- |-------------| -----|
+| message | string | Pesan konfirmasi ketika berhasil menyimpan favorite | 
+
+### Contoh Response
+```
+{
+    "message": "Pose removed from favorites"
+}
+```
+
+***
+# POST History
+Mengirim data history ke database
+
+
+### Request Data
+Data yang perlu dikirimkan ke API menggunakan format JSON
+| Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
+| ------------- |-------------| -----| -----   |
+| uid      | string | id dari user yang telah disimpan di shared preference | required         | 
 | pose_id      | string      |   id dari gerakan yang dilakukan user |  required        |
 | result | integer     |  hasil akurasi dari gerakan pengguna |  required        |
-
 
 
 ### Contoh Request data
 ```
 {
-  "date": "2024-01-02T11:39:04Z",
+  "uid": "8GdZSTeHBiaHCjVxDrCO0q7vY0i1",
   "pose_id": "T2uppqa4xSQFejNgVgTM",
-  "result":80
+  "result": 0.901209912
 }
 ```
 
@@ -281,7 +400,7 @@ interface ApiService {
     @FormUrlEncoded
     @POST("favorite")
     fun postHistory(
-        @Field("date") date: String,
+        @Field("uid") uid: String,
         @Field("pose_id") pose_id: String,
         @Field("result") result: Int,
     ): Call<ApiResponse>
@@ -292,9 +411,11 @@ val retrofit = Retrofit.Builder()
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
-val token = "Bearer YOUR_TOKEN_HERE"
-val call = apiService.postFavorite("2022-06-17T11:06:50.369Z", "T2uppqa4xSQFejNgVgTM", 0.9121210212)
+# uid dari shared preference
+val uid = "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+val call = apiService.postHistory(uid, "T2uppqa4xSQFejNgVgTM", 0.9121210212)
 ```
+
 ### Response Data
 | Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
 | ------------- |-------------| -----| -----   |
@@ -313,14 +434,18 @@ Mengambil history dari spesifik user
 ### URL
 `GET https://yogascan-api-s4thmcg45q-et.a.run.app/history`
 
-### Header
+### Request Data
 Data yang perlu dikirimkan ke API menggunakan format JSON
 | Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
 | ------------- |-------------| -----| -----   |
-| Authorization      | string | token unik yang didapatkan dari login | required         | 
+| uid      | string | id dari user yang telah disimpan di shared preference | required         | 
 
-contoh:
-Authorization: Bearer **abc1234dhhds**
+### Contoh Request JSON
+```
+{
+    "uid": "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+}
+```
 
 ### _Contoh Request API_
 ```
@@ -332,7 +457,7 @@ interface ApiService {
     @FormUrlEncoded
     @GET("history")
     fun getHistory(
-        @Header("Authorization") token: String,
+        @Field("uid") uid: String,
     ): Call<ApiResponse>
 }
 
@@ -341,14 +466,15 @@ val retrofit = Retrofit.Builder()
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
-val token = "Bearer YOUR_TOKEN_HERE"
-val call = apiService.getHistory(token)
+# uid dari shared preference
+val uid = "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+val call = apiService.getHistory(uid)
 ```
 
 ### Response Parameters
 | Parameter        | Tipe Data           | Deskripsi  |
 | ------------- |-------------| -----|
-| Date | string | waktu selesai sesi | 
+| date | string | waktu selesai sesi | 
 | result | string      |   hasil prediksi yoga |
 | pose_name | string      |   nama pose yoga |
 | pose_image | string      |   link gambar pose yoga |
@@ -360,28 +486,28 @@ val call = apiService.getHistory(token)
 ### Example Response
 ```
 {
-  "history": [
-    {
-      "Date": "2022-06-17T11:06:50.369000+00:00",
-      "result": 0.9121210212,
-      "pose": {
-        "pose_id": "T2uppqa4xSQFejNgVgTM",
-        "pose_name": "Boat Pose",
-        "pose_image": "https://storage.googleapis.com/yogascan-bucket/5%20GERAKAN%20YOGA%20(SVG)/Boat.svg",
-        "pose_description": "Sit on the floor with legs straight out in front of you. Lift your legs off the floor and keep your thighs parallel. Hands can either hold onto the thighs or be extended forward parallel to the floor. The body forms a 'V' shape."
-      }
-    },
-    {
-      "Date": "2022-06-17T11:06:50.369000+00:00",
-      "result": 0.9121210212,
-      "pose": {
-        "pose_id": "T2uppqa4xSQFejNgVgTM",
-        "pose_name": "Boat Pose",
-        "pose_image": "https://storage.googleapis.com/yogascan-bucket/5%20GERAKAN%20YOGA%20(SVG)/Boat.svg",
-        "pose_description": "Sit on the floor with legs straight out in front of you. Lift your legs off the floor and keep your thighs parallel. Hands can either hold onto the thighs or be extended forward parallel to the floor. The body forms a 'V' shape."
-      }
-    }
-  ]
+    "history": [
+        {
+            "date": "2024-06-09T20:55:58.448317",
+            "result": 0.901209912,
+            "pose": {
+                "pose_id": "T2uppqa4xSQFejNgVgTM",
+                "pose_name": "Boat Pose",
+                "pose_image": "https://storage.googleapis.com/yogascan-bucket/5%20GERAKAN%20YOGA%20(SVG)/Boat.svg",
+                "pose_description": "Sit on the floor with legs straight out in front of you. Lift your legs off the floor and keep your thighs parallel. Hands can either hold onto the thighs or be extended forward parallel to the floor. The body forms a 'V' shape."
+            }
+        },
+        {
+            "date": "2024-06-09T20:56:09.465744",
+            "result": 0.829392382,
+            "pose": {
+                "pose_id": "T2uppqa4xSQFejNgVgTM",
+                "pose_name": "Boat Pose",
+                "pose_image": "https://storage.googleapis.com/yogascan-bucket/5%20GERAKAN%20YOGA%20(SVG)/Boat.svg",
+                "pose_description": "Sit on the floor with legs straight out in front of you. Lift your legs off the floor and keep your thighs parallel. Hands can either hold onto the thighs or be extended forward parallel to the floor. The body forms a 'V' shape."
+            }
+        },
+    ]
 }
 ```
 ***
