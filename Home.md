@@ -134,9 +134,7 @@ import retrofit2.http.GET
 interface ApiService {
     @FormUrlEncoded
     @GET("poses")
-    fun getPoses(
-       @Field("uid") uid: String,
-    ): Call<ApiResponse>
+    fun getPoses(): Call<ApiResponse>
 }
 
 val retrofit = Retrofit.Builder()
@@ -144,8 +142,6 @@ val retrofit = Retrofit.Builder()
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
-# uid dari shared preference
-val uid = "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
 val call = apiService.getPoses(uid)
 ```
 
