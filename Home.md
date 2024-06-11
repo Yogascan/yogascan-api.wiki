@@ -119,7 +119,7 @@ val call = apiService.login("email@example.com", "password123")
 
 ***
 
-# Get Pose List
+# Get All Pose List
 Mengambil list pose dari database
 
 ### URL
@@ -173,6 +173,57 @@ val call = apiService.getPoses(uid)
       "pose_id": "FLk2Yph5cx8aKTDy15KB"
     }
   ]
+}
+```
+***
+# Get Pose by ID
+Mengambil pose berdasarkan ID dari database
+
+### URL
+`GET https://yogascan-api-s4thmcg45q-et.a.run.app/pose/FLk2Yph5cx8aKTDy15KB`
+
+Contoh:
+`https://yogascan-api-s4thmcg45q-et.a.run.app/pose/FLk2Yph5cx8aKTDy15KB`
+
+### Contoh Request API
+```
+# Code hanya berupa contoh alur
+
+import retrofit2.http.GET
+
+interface ApiService {
+    @FormUrlEncoded
+    @GET("poses")
+    fun getPosesbyId(): Call<ApiResponse>
+}
+
+val retrofit = Retrofit.Builder()
+    .baseUrl("https://yogascan-api-s4thmcg45q-et.a.run.app/")
+    .addConverterFactory(GsonConverterFactory.create())
+    .build()
+
+val call = apiService.getPosesbyId(uid)
+```
+
+### Response Data
+| Parameter        | Tipe Data           | Deskripsi  |
+| ------------- |-------------| -----|
+| pose_name| string | nama pose yoga | 
+| pose_image| string      |   link gambar pose yoga |
+| pose_description | string      |   deskripsi pose yoga |
+| pose_benefits | string      |   manfaat dari pose yoga |
+| pose_id| string      |   id dari pose|
+
+### Contoh Response
+```
+{
+    "pose": {
+        "pose_name": "Plank Pose",
+        "pose_image": "https://storage.googleapis.com/yogascan-bucket/5%20GERAKAN%20YOGA%20(SVG)/Plank.svg",
+        "pose_description": "Start from a crawling position, then straighten your legs back so the body forms a straight line from head to heels. Hands are placed directly under the shoulders, and keep the core tight.",
+        "pose_benefits": "Strengthens the core muscles, arms, shoulders, and lower back.",
+        "pose_id": "FLk2Yph5cx8aKTDy15KB"
+    }
 }
 ```
 ***
