@@ -677,7 +677,7 @@ val call = apiService.getHistory(uid)
 Mengganti profile picture dari user
 
 ### URL
-`POST https://yogascan-api-s4thmcg45q-et.a.run.app//update-picture`
+`POST https://yogascan-api-s4thmcg45q-et.a.run.app/update-picture`
 
 ### Request Data
 Data yang perlu dikirimkan ke API menggunakan format JSON
