@@ -290,7 +290,7 @@ val call = apiService.postFavorite(uid, "A3WvDIrObgYhlWm0znaN")
 Mendapatkan data favorite dari user
 
 ### URL
-`GET https://yogascan-api-s4thmcg45q-et.a.run.app/favorite`
+`POST https://yogascan-api-s4thmcg45q-et.a.run.app/favorites`
 
 ### Request Data
 Data yang perlu dikirimkan ke API menggunakan format JSON
@@ -309,11 +309,11 @@ Data yang perlu dikirimkan ke API menggunakan format JSON
 ```
 # Code hanya berupa contoh alur
 
-import retrofit2.http.GET
+import retrofit2.http.POST
 
 interface ApiService {
     @FormUrlEncoded
-    @GET("favorite")
+    @POST("favorites")
     fun getFavorite(
         @Field("uid") uid: String,
     ): Call<ApiResponse>
@@ -479,7 +479,7 @@ val call = apiService.postHistory(uid, "T2uppqa4xSQFejNgVgTM", 0.9121210212)
 Mengambil history dari spesifik user
 
 ### URL
-`GET https://yogascan-api-s4thmcg45q-et.a.run.app/history`
+`POST https://yogascan-api-s4thmcg45q-et.a.run.app/histories`
 
 ### Request Data
 Data yang perlu dikirimkan ke API menggunakan format JSON
@@ -498,11 +498,11 @@ Data yang perlu dikirimkan ke API menggunakan format JSON
 ```
 # Code hanya berupa contoh alur
 
-import retrofit2.http.GET
+import retrofit2.http.POST 
 
 interface ApiService {
     @FormUrlEncoded
-    @GET("history")
+    @POST("histories")
     fun getHistory(
         @Field("uid") uid: String,
     ): Call<ApiResponse>
@@ -613,8 +613,177 @@ val call = apiService.postPrediction(image)
     }
 }
 ```
+***
+# GET User
+Mengambil data user berdasarkan uid
+
+### URL
+`POST https://yogascan-api-s4thmcg45q-et.a.run.app/user`
+
+### Request Data
+Data yang perlu dikirimkan ke API menggunakan format JSON
+| Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
+| ------------- |-------------| -----| -----   |
+| uid      | string | id dari user yang telah disimpan di shared preference | required         | 
+
+### Contoh Request JSON
+```
+{
+    "uid": "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+}
+```
+
+### _Contoh Request API_
+```
+# Code hanya berupa contoh alur
+
+import retrofit2.http.POST 
+
+interface ApiService {
+    @FormUrlEncoded
+    @POST("user")
+    fun getUser(
+        @Field("uid") uid: String,
+    ): Call<ApiResponse>
+}
+
+val retrofit = Retrofit.Builder()
+    .baseUrl("https://yogascan-api-s4thmcg45q-et.a.run.app/")
+    .addConverterFactory(GsonConverterFactory.create())
+    .build()
+
+# uid dari shared preference
+val uid = "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+val call = apiService.getHistory(uid)
+```
+
+### Response Parameters
+| Parameter        | Tipe Data           | Deskripsi  |
+| ------------- |-------------| -----|
+| email | string | email dari user | 
+| username | string      |   username dari user |
+| profile_picture | string      |   foto profile dari user |
+
+### Example Response
+```
+{
+    "email": "adhi@faiz.com",
+    "username": "Adhi",
+    "profile_picture": "https://storage.googleapis.com/yogascan-bucket/profile-picture/8GdZSTeHBiaHCjVxDrCO0q7vY0i1/Screenshot%202024-06-12%20123740.png"
+}
+```
+***
+# Change Profile Picture
+Mengganti profile picture dari user
+
+### URL
+`POST https://yogascan-api-s4thmcg45q-et.a.run.app//update-picture`
+
+### Request Data
+Data yang perlu dikirimkan ke API menggunakan format JSON
+| Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
+| ------------- |-------------| -----| -----   |
+| profile_picture | file gambar | gambar yang ingin digunakan sebagai foto profile | required         | 
+| uid | text/string | id dari user yang telah disimpan di shared preference | required         | 
 
 
+### Contoh Request JSON
+```
+{
+    "image": <file gambar>
+    "uid": "LEpWJ6tS89ZoFbQb57A5tpR33eh2"
+}
+```
+
+### _Contoh Request API_
+```
+# Code hanya berupa contoh alur
+
+import retrofit2.http.POST
+
+interface ApiService {
+    @FormUrlEncoded
+    @POST("prediction")
+    fun postPrediction(
+        @Part image: MultipartBody.Part
+        @Field ("uid") uid: string
+    ): Call<ApiResponse>
+}
+
+val retrofit = Retrofit.Builder()
+    .baseUrl("https://yogascan-api-s4thmcg45q-et.a.run.app/")
+    .addConverterFactory(GsonConverterFactory.create())
+    .build()
+
+image = FILE_GAMBAR
+val call = apiService.postPrediction(image, uid)
+```
+
+### Contoh Response
+```
+{
+    "message": "Profile picture updated successfully",
+    "profile_picture": "https://storage.googleapis.com/yogascan-bucket/profile-picture/LEpWJ6tS89ZoFbQb57A5tpR33eh2/Screenshot%202024-06-14%20151400.png"
+}
+```
+***
+# DELETE Account User
+Menghapus akun user berdasarkan uid
+
+### URL
+`DELETE https://yogascan-api-s4thmcg45q-et.a.run.app/delete-account`
+
+### Request Data
+Data yang perlu dikirimkan ke API menggunakan format JSON
+| Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
+| ------------- |-------------| -----| -----   |
+| uid      | string | id dari user yang telah disimpan di shared preference | required         | 
+
+### Contoh Request JSON
+```
+{
+    "uid": "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+}
+```
+
+### _Contoh Request API_
+```
+# Code hanya berupa contoh alur
+
+import retrofit2.http.DELETE
+
+interface ApiService {
+    @FormUrlEncoded
+    @DELETE("delete-account")
+    fun deleteAccount(
+        @Field("uid") uid: String,
+    ): Call<ApiResponse>
+}
+
+val retrofit = Retrofit.Builder()
+    .baseUrl("https://yogascan-api-s4thmcg45q-et.a.run.app/")
+    .addConverterFactory(GsonConverterFactory.create())
+    .build()
+
+# uid dari shared preference
+val uid = "8GdZSTeHBiaHCjVxDrCO0q7vY0i1"
+val call = apiService.getHistory(uid)
+```
+
+### Response Parameters
+| Parameter        | Tipe Data           | Deskripsi  |
+| ------------- |-------------| -----|
+| message | string      | pesan konfirmasi jika akun telah berhasil terhapus |
+
+### Example Response
+```
+{
+    "message": "Account has been successfully deleted"
+}
+```
+***
+# Log Out
+### Mekanisme Log out cukup hapus data uid di shared preference kemudian arahkan user ke menu login
 
 
 
