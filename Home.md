@@ -680,19 +680,17 @@ Mengganti profile picture dari user
 `POST https://yogascan-api-s4thmcg45q-et.a.run.app/update-picture`
 
 ### Request Data
-Data yang perlu dikirimkan ke API menggunakan format JSON
+Data yang perlu dikirimkan ke API menggunakan format form-data
 | Parameter        | Tipe Data           | Deskripsi  | Requirement Type         |
 | ------------- |-------------| -----| -----   |
 | profile_picture | file gambar | gambar yang ingin digunakan sebagai foto profile | required         | 
 | uid | text/string | id dari user yang telah disimpan di shared preference | required         | 
 
 
-### Contoh Request JSON
+### Contoh Request form data
 ```
-{
-    "image": <file gambar>
-    "uid": "LEpWJ6tS89ZoFbQb57A5tpR33eh2"
-}
+profile_picture = <file_gambar>
+uid = hc1Txto8SpZlnqSMn5lp5hfBwn72
 ```
 
 ### _Contoh Request API_
